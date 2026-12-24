@@ -2,6 +2,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker
@@ -29,11 +30,12 @@ def test_postgres_configuration(monkeypatch):
     assert cors_origins() == ["https://horizon.vercel.app", "https://preview.vercel.app"]
 
 
-def test_postgres_migration_compiles_without_cloud_access():
+@pytest.mark.parametrize(("cwd", "config"), [(ROOT, "backend/alembic.ini"), (ROOT / "backend", "alembic.ini")])
+def test_postgres_migration_compiles_without_cloud_access(cwd, config):
     env = os.environ.copy()
     env.update({"APP_ENV": "production", "DATABASE_URL": "postgresql+psycopg://user:placeholder@localhost/neondb"})
     env.pop("MIGRATION_DATABASE_URL", None)
-    result = subprocess.run([sys.executable, "-m", "alembic", "-c", "backend/alembic.ini", "upgrade", "head", "--sql"], cwd=ROOT, env=env, check=True, capture_output=True, text=True)
+    result = subprocess.run([sys.executable, "-m", "alembic", "-c", config, "upgrade", "head", "--sql"], cwd=cwd, env=env, check=True, capture_output=True, text=True)
     assert "CREATE TABLE" in result.stdout
     assert "BIGINT" in result.stdout
 
@@ -42,8 +44,7 @@ def test_initial_migration_seed_and_readiness(tmp_path):
     path = tmp_path / "migrated.db"
     url = "sqlite:///" + path.as_posix()
     env = os.environ.copy()
-    env.update({"DATABASE_URL": url, "APP_ENV": "development", "PYTHONPATH": str(ROOT / "backend")})
-    env.pop("MIGRATION_DATABASE_URL", None)
+    env.update({"DATABASE_URL": url, "MIGRATION_DATABASE_URL": url, "APP_ENV": "development", "PYTHONPATH": str(ROOT / "backend")})
     cmd = [sys.executable, "-m", "alembic", "-c", "backend/alembic.ini"]
     subprocess.run(cmd + ["upgrade", "head"], cwd=ROOT, env=env, check=True, capture_output=True, text=True)
     subprocess.run(cmd + ["check"], cwd=ROOT, env=env, check=True, capture_output=True, text=True)

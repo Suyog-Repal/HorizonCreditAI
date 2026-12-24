@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-export PYTHONPATH="${PYTHONPATH:+${PYTHONPATH}:}backend"
+cd "$(dirname "${BASH_SOURCE[0]}")"
+export PYTHONPATH="${PWD}${PYTHONPATH:+:${PYTHONPATH}}"
 
-python -m alembic -c backend/alembic.ini upgrade head
+python -m alembic -c alembic.ini upgrade head
 
 if [[ "${SEED_DEMO_DATA:-false}" == "true" ]]; then
   python -m app.seed

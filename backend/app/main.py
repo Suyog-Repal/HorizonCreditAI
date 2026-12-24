@@ -2,6 +2,7 @@ import hashlib
 import os
 import secrets
 from decimal import Decimal
+from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -11,7 +12,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from .db import SessionLocal
-from .config import ROOT, cors_origins, demo_enabled
+from .config import cors_origins, demo_enabled
 from .models import User, Business, LoanApplication, Permission, InformationRequest, Conversation, ChatMessage, AuditLog
 from .seed import CATEGORIES
 from .finance import revenue, receivables, cash_flow, debt, affordability, operations
@@ -76,7 +77,7 @@ def health_ready(db: Session = Depends(get_db)):
         current = db.execute(text("SELECT version_num FROM alembic_version LIMIT 1")).scalar_one_or_none()
     except SQLAlchemyError:
         raise HTTPException(503, "Database or migrations unavailable")
-    expected = ScriptDirectory.from_config(Config(str(ROOT / "backend" / "alembic.ini"))).get_current_head()
+    expected = ScriptDirectory.from_config(Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))).get_current_head()
     if current != expected:
         raise HTTPException(503, "Database migration is not current")
     return {"status": "ready"}
