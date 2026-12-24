@@ -161,10 +161,12 @@ def emi(principal: Decimal, annual_rate: Decimal, months: int):
 
 def affordability(db: Session, business_id: int, principal: Decimal, rate: Decimal, months: int):
     loan = emi(principal, rate, months)
+    machine_price = (principal / Decimal("0.75")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    owner_contribution = machine_price - principal
     cash = cash_flow(db, business_id)
     existing = debt(db, business_id)
     flows = [Decimal(m["net"]) for m in cash["monthly"]]
     avg = sum(flows) / len(flows) if flows else Decimal(0)
     proposed = Decimal(loan["emi"])
     stressed = (sum((Decimal(m["inflow"]) * Decimal("0.8") - Decimal(m["outflow"]) for m in cash["monthly"]), Decimal(0)) / len(flows) if flows else Decimal(0)) - proposed
-    return {"loan": loan, "existing_average_monthly_service": existing["average_monthly_servicing"], "combined_monthly_service": str((Decimal(existing["average_monthly_servicing"]) + proposed).quantize(Decimal("0.01"))), "historical_average_net_cash_flow": str(avg.quantize(Decimal("0.01"))), "estimated_after_new_emi": str((avg-proposed).quantize(Decimal("0.01"))), "stress_20pct_lower_inflows": str(stressed.quantize(Decimal("0.01"))), "method": "Historical cash movement less hypothetical EMI; illustrative liquidity proxy, not formal DSCR or forecast."}
+    return {"loan": loan, "funding": {"machine_price": str(machine_price), "owner_contribution": str(owner_contribution), "owner_contribution_pct": "25", "assumption": "Assumed machine price with 75% loan funding and 25% owner contribution; verify with a supplier quotation and evidence of available owner funds."}, "existing_average_monthly_service": existing["average_monthly_servicing"], "combined_monthly_service": str((Decimal(existing["average_monthly_servicing"]) + proposed).quantize(Decimal("0.01"))), "historical_average_net_cash_flow": str(avg.quantize(Decimal("0.01"))), "estimated_after_new_emi": str((avg-proposed).quantize(Decimal("0.01"))), "stress_20pct_lower_inflows": str(stressed.quantize(Decimal("0.01"))), "method": "Historical cash movement less hypothetical EMI; illustrative liquidity proxy, not formal DSCR or forecast."}

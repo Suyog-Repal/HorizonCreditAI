@@ -6,7 +6,9 @@ Receivables total ₹1,05,77,473.39 across 34 open invoices: ₹64,51,075.34 age
 
 The existing term loan began at ₹28 lakh. The export shows ₹13.20 lakh of principal repaid and ₹2,52,426 interest paid, leaving approximately ₹14.80 lakh principal. Historical monthly debt service averaged ₹1,31,035.50. At an **assumed** 12% annual rate over 60 months, the proposed ₹45 lakh loan has an EMI of ₹1,00,100.01 and combined monthly service of about ₹2,31,135.51. Historical average net cash movement was ₹3,53,391.20 a month, leaving an illustrative ₹2,53,291.19 after the proposed EMI. A 20% receipts reduction turns this sensitivity negative (about ₹8.60 lakh a month after EMI). Net cash movement is not profit or formal DSCR.
 
-**Conditions before an offer:** obtain current bank statements and a lender statement for the existing loan; check tax filings against sales; get customer payment terms and confirmations for major invoices; review signed machine quotation, expected incremental production and orders, collateral and promoter contribution. The largest unresolved issue is whether collections and operating cash remain strong enough through a weaker month. The lender should decide after verification.
+The ₹45 lakh loan is assumed to fund 75% of a ₹60 lakh machine, with ₹15 lakh (25%) contributed by Mr. Kulkarni. The machine price and owner contribution are planning assumptions because the brief has no quotation. The Tally ledger `Capital - Rajesh Mehta` refers to the same owner, Mr. Kulkarni; its opening balance does not establish that this contribution is available now.
+
+**Conditions before an offer:** obtain current bank statements and a lender statement for the existing loan; check tax filings against sales; get customer payment terms and confirmations for major invoices; review signed machine quotation, expected incremental production and orders, collateral and evidence of the ₹15 lakh owner contribution. The largest unresolved issue is whether collections and operating cash remain strong enough through a weaker month. The lender should decide after verification.
 
 # AI architecture and product choices
 

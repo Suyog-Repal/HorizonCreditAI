@@ -31,6 +31,8 @@ Health endpoints: `/api/health/live` confirms the process responds; `/api/health
 
 Create a Vercel project with **Root Directory `frontend`**. The included `frontend/vercel.json` sets the Vite build, `dist` output and React Router fallback. Set `VITE_API_BASE_URL` to the public Render origin, for example `https://your-api.onrender.com` (no trailing `/api`). The Vercel build fails if that variable is absent. The frontend requests `${VITE_API_BASE_URL}/api/...`; Render must allow the Vercel origin in `FRONTEND_ORIGINS`.
 
+Do not use `localhost` for `VITE_API_BASE_URL` on Vercel. A visitor's browser would try to contact its own computer. Set the Render service's `FRONTEND_ORIGINS` to the exact Vercel origin, such as `https://your-site.vercel.app`, then redeploy both services after changing their environment variables. Confirm `https://your-api.onrender.com/api/health/live` responds before testing the frontend. The demo login screen requires `DEMO_MODE=true` and seeded demo data; keep those settings for a fictional public demo only. If Render uses `backend` as its Root Directory, the default XML file in `docs` is outside its build, so use the repository root deployment layout when enabling `SEED_DEMO_DATA=true`.
+
 Only the public API origin belongs in Vercel. Do not add `DATABASE_URL`, `MIGRATION_DATABASE_URL` or `GROQ_API_KEY` there.
 
 ## 4. Local validation before deployment

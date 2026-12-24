@@ -76,4 +76,6 @@ def test_emi_and_affordability(db):
     assert emi(Decimal("4500000"),Decimal("12"),60)["emi"] == "100100.01"
     assert emi(Decimal("120000"),Decimal(0),12)["emi"] == "10000.00"
     a = affordability(db,1,Decimal("4500000"),Decimal("12"),60)
+    assert a["funding"]["machine_price"] == "6000000.00"
+    assert a["funding"]["owner_contribution"] == "1500000.00"
     assert Decimal(a["combined_monthly_service"]) == Decimal(a["existing_average_monthly_service"]) + Decimal(a["loan"]["emi"])
