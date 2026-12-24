@@ -30,6 +30,32 @@ def test_postgres_configuration(monkeypatch):
     assert cors_origins() == ["https://horizon.vercel.app", "https://preview.vercel.app"]
 
 
+@pytest.mark.parametrize("role", ["owner", "lender"])
+def test_vercel_workspace_preflight(role):
+    with TestClient(app) as client:
+        response = client.options(
+            f"/api/demo-login/{role}",
+            headers={
+                "Origin": "https://horizon-credit-ai-preview-abc.vercel.app",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,authorization",
+            },
+        )
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == "https://horizon-credit-ai-preview-abc.vercel.app"
+
+
+@pytest.mark.parametrize("origin", ["https://not-vercel.example", "http://other.vercel.app", "https://other.vercel.app.evil.example"])
+def test_unrelated_origin_preflight_is_rejected(origin):
+    with TestClient(app) as client:
+        response = client.options(
+            "/api/demo-login/owner",
+            headers={"Origin": origin, "Access-Control-Request-Method": "POST"},
+        )
+        assert response.status_code == 400
+        assert "access-control-allow-origin" not in response.headers
+
+
 @pytest.mark.parametrize(("cwd", "config"), [(ROOT, "backend/alembic.ini"), (ROOT / "backend", "alembic.ini")])
 def test_postgres_migration_compiles_without_cloud_access(cwd, config):
     env = os.environ.copy()

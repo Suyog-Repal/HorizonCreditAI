@@ -19,7 +19,7 @@ from .finance import revenue, receivables, cash_flow, debt, affordability, opera
 from .ai import chat
 
 app = FastAPI(title="Horizon Credit AI", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_credentials=False, allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_origin_regex=r"https://[A-Za-z0-9-]+\.vercel\.app", allow_credentials=False, allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type"])
 
 @app.middleware("http")
 async def no_cache(request, call_next):
