@@ -1,35 +1,37 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Environment and local configuration
+# Environment variables and secrets
 .env
 .env.*
-*.local
+!.env.example
 
-# IDE and editor settings
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Frontend
+node_modules/
+dist/
+build/
+coverage/
+.vercel/
+
+# IDE and OS
 .vscode/
 .idea/
-*.code-workspace
-
-# Testing and coverage
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.nox/
-
-# Build and distribution artifacts
-build/
-dist/
-*.egg-info/
-
-# Operating system files
 .DS_Store
 Thumbs.db
+
+# Logs
+*.log
