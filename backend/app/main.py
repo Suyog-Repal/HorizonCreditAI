@@ -3,6 +3,7 @@ import os
 import secrets
 from decimal import Decimal
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 from fastapi import FastAPI, Depends, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -13,7 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from .db import SessionLocal
 from .config import cors_origins, demo_enabled
-from .models import User, Business, LoanApplication, Permission, InformationRequest, Conversation, ChatMessage, AuditLog
+from .models import User, UserSession, Business, LoanApplication, Permission, InformationRequest, Conversation, ChatMessage, AuditLog
 from .seed import CATEGORIES
 from .finance import revenue, receivables, cash_flow, debt, affordability, operations
 from .ai import chat
@@ -38,7 +39,10 @@ def current_user(authorization: str | None = Header(default=None), db: Session =
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(401, "Bearer token required")
     token_hash = hashlib.sha256(authorization[7:].encode()).hexdigest()
-    user = db.scalar(select(User).where(User.token_hash == token_hash))
+    user = db.scalar(select(User).join(UserSession, UserSession.user_id == User.id).where(UserSession.token_hash == token_hash, UserSession.expires_at > datetime.now(timezone.utc)))
+    if not user:
+        # Preserve existing seed-issued and pre-migration sessions.
+        user = db.scalar(select(User).where(User.token_hash == token_hash))
     if not user:
         raise HTTPException(401, "Invalid session")
     return user
@@ -93,7 +97,7 @@ def demo_login(role: str, db: Session = Depends(get_db)):
     if not user:
         raise HTTPException(503, "Run the XML seed script first")
     token = secrets.token_urlsafe(32)
-    user.token_hash = hashlib.sha256(token.encode()).hexdigest()
+    db.add(UserSession(token_hash=hashlib.sha256(token.encode()).hexdigest(), user_id=user.id, expires_at=datetime.now(timezone.utc) + timedelta(hours=24)))
     db.commit()
     return {"token": token, "role": role, "name": user.name, "demo_only": True}
 

@@ -5,6 +5,31 @@ from fastapi.testclient import TestClient
 from app.main import app, get_db
 from app.ai import execute_tool, chat, initial_tool_choice, compact_for_llm, format_inr
 from app.finance import revenue
+from app.models import UserSession
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import select
+import hashlib
+
+
+def test_workspace_logins_have_independent_sessions(db, monkeypatch):
+    monkeypatch.setenv("DEMO_MODE", "true")
+    app.dependency_overrides[get_db] = lambda: db
+    try:
+        with TestClient(app) as client:
+            first = client.post('/api/demo-login/owner').json()['token']
+            second = client.post('/api/demo-login/owner').json()['token']
+            assert first != second
+            for token in (first, second):
+                assert client.get('/api/applications/1', headers={'Authorization': f'Bearer {token}'}).status_code == 200
+            expired = db.scalar(select(UserSession).where(UserSession.token_hash == hashlib.sha256(first.encode()).hexdigest()))
+            expired.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            db.commit()
+            assert client.get('/api/applications/1', headers={'Authorization': f'Bearer {first}'}).status_code == 401
+            assert client.get('/api/applications/1', headers={'Authorization': f'Bearer {second}'}).status_code == 200
+            lender = client.post('/api/demo-login/lender').json()['token']
+            assert client.get('/api/applications/1/revenue', headers={'Authorization': f'Bearer {lender}'}).status_code == 403
+    finally:
+        app.dependency_overrides.clear()
 
 
 def test_role_consent_and_revocation(db):
