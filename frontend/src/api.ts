@@ -10,9 +10,8 @@ function sessionToken(): string | undefined {
 }
 
 export function userMessage(status: number, path: string): string {
-  if (path.startsWith('/demo-login/') && (status === 404 || status === 503)) {
-    return 'This demonstration workspace is unavailable right now. Please try again later.'
-  }
+  if (path.startsWith('/demo-login/') && status === 404) return 'This demonstration workspace is not enabled yet.'
+  if (path.startsWith('/demo-login/') && status === 503) return 'The demonstration data is not ready yet. Please try again later.'
   if (status === 401) return 'Your session has expired. Sign out and choose your workspace again.'
   if (status === 403) return 'This information has not been shared with your workspace.'
   if (status === 429) return 'Too many requests. Please try again shortly.'

@@ -13,9 +13,9 @@ describe('API request errors', () => {
     expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/api\/demo-login\/owner$/), expect.objectContaining({ method: 'POST' }))
   })
 
-  it('shows a clear message for a disabled demonstration login', () => {
-    expect(userMessage(404, '/demo-login/owner')).toMatch(/workspace is unavailable/)
-    expect(userMessage(503, '/demo-login/lender')).toMatch(/workspace is unavailable/)
+  it('distinguishes disabled login from missing demonstration data', () => {
+    expect(userMessage(404, '/demo-login/owner')).toMatch(/not enabled/)
+    expect(userMessage(503, '/demo-login/lender')).toMatch(/data is not ready/)
   })
 
   it('keeps authorization failures distinct from service failures', () => {
