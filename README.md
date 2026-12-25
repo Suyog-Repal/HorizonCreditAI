@@ -12,6 +12,8 @@ A two-sided lending prototype for Shree Ganesh Polymers. The owner controls cate
 
 See [architecture](docs/ARCHITECTURE.md), [deployment preparation](docs/DEPLOYMENT.md), [financial methodology](docs/FINANCIAL_METHODOLOGY.md), and the [credit note](THINKING.md).
 
+The submission document combines the credit note, AI architecture diagrams and design decisions: [read THINKING.md](THINKING.md) or [download the matching three-page PDF](docs/Horizon_Credit_AI_Thinking.pdf). Rebuild the PDF with `python scripts/build_thinking_pdf.py` using ReportLab, PyMuPDF and Arial fonts (Windows default; override the font directory with `THINKING_FONT_DIR`).
+
 ## Run locally
 
 Use Python 3.11+ and Node.js 20+. Configure a PostgreSQL database (a Neon development branch or local PostgreSQL). Edit the root `.env` using `.env.example` as a guide. `DATABASE_URL` is the application connection; `MIGRATION_DATABASE_URL` can be a direct connection for Alembic. Set `GROQ_API_KEY` only on the backend if you want AI chat. The local frontend can leave `VITE_API_BASE_URL` empty to use Vite's `/api` proxy.
